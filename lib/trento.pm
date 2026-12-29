@@ -15,14 +15,56 @@ use warnings;
 use Carp qw(croak);
 use testapi;
 use package_utils 'install_package';
-use utils qw(file_content_replace script_retry);
+use utils qw(file_content_replace random_string script_retry);
 
 our @EXPORT = qw(
   setup_trento_ingress_tls
+  trento_admin_password
+  trento_admin_user
   trento_helm_set_options
   trento_helm_values_image_path_from_image
   trento_wait_for_crd_established
 );
+
+=head2 trento_admin_user
+
+    my $user = trento_admin_user();
+
+Return the Trento Web admin user from C<TRENTO_ADMIN_USER>, C<admin> by default.
+Only letters, digits, C<.>, C<_> and C<-> are accepted, so the value is safe in
+shell commands, JSON bodies and YAML files.
+
+=cut
+
+sub trento_admin_user {
+    my $user = get_var('TRENTO_ADMIN_USER', 'admin');
+    die 'TRENTO_ADMIN_USER must only contain letters, digits, ".", "_" and "-"' unless $user =~ /^[A-Za-z0-9._-]+$/;
+    return $user;
+}
+
+=head2 trento_admin_password
+
+    my $password = trento_admin_password();
+
+Return the Trento Web admin password from C<TRENTO_ADMIN_PASSWORD>. When the
+setting is empty, a random 12 character password is generated and stored in
+C<TRENTO_ADMIN_PASSWORD>, so the next modules of the job use the same one.
+The password needs at least 8 characters, and only letters, digits, C<.>,
+C<_>, C<+> and C<-> are accepted, so the value is safe in shell commands, sed
+replacements, JSON bodies, YAML files and Helm C<--set> options.
+
+=cut
+
+sub trento_admin_password {
+    my $password = get_var('TRENTO_ADMIN_PASSWORD', '');
+    if ($password eq '') {
+        $password = random_string(undef, 12);
+        set_var('TRENTO_ADMIN_PASSWORD', $password);
+    }
+    die 'TRENTO_ADMIN_PASSWORD must contain at least 8 characters' if length($password) < 8;
+    die 'TRENTO_ADMIN_PASSWORD must only contain letters, digits, ".", "_", "+" and "-"' unless $password =~ /^[A-Za-z0-9._+-]+$/;
+    return $password;
+}
 
 sub _image_name_from_reference {
     my ($image) = @_;

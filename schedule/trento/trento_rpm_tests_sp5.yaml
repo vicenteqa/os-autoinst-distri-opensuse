@@ -1,0 +1,10 @@
+---
+name: trento_rpm_tests_sp5
+description: >
+  Temporary exploration of the Trento RPM test on an installed SLES for SAP 15 image.
+schedule:
+  - boot/boot_to_desktop
+  - console/system_prepare
+  - trento/rpm/deploy
+  - trento/rpm/prepare_e2e
+  - trento/rpm/cypress_full
