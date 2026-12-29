@@ -321,6 +321,7 @@ sub trento_rpm_run_cypress {
     my $cmd = join(' ', 'export PATH=' . NODE_DIR . '/bin:$PATH;',
         "cd $dir &&",
         'NODE_EXTRA_CA_CERTS=' . TLS_DIR . '/ca.crt',
+        'TZ=UTC',
         'cypress_video=false',
         "CYPRESS_login_user=$args{admin_user}",
         "CYPRESS_login_password='$args{admin_password}'",
