@@ -279,7 +279,7 @@ sub trento_rpm_setup_cypress {
     assert_script_run("unzip -q -o /tmp/chrome.zip -d $chrome_dir && rm /tmp/chrome.zip");
     assert_script_run("$chrome_dir/chrome-linux64/chrome --version");
 
-    script_retry(join(' ', "curl -fsSL https://github.com/vicenteqa/photofinish/releases/download/v1.4.2-musl-test/photofinish_linux_x86_64.tar.gz",
+    script_retry(join(' ', "curl -fsSL https://github.com/vicenteqa/photofinish/releases/download/v1.5.0-musl-test/photofinish_linux_x86_64.tar.gz",
             '| tar -xz -C /usr/local/bin'), timeout => 120, retry => 3, delay => 30);
     assert_script_run('photofinish --help > /dev/null');
 
